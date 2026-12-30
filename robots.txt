@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Sitemap: https://chessmahal.com/sitemap.xml
+Sitemap: https://chessmahal.com/hi/sitemap.xml
 Sitemap: https://chessmahal.com/ta/sitemap.xml
 Sitemap: https://chessmahal.com/bn/sitemap.xml
 Sitemap: https://chessmahal.com/mr/sitemap.xml

@@ -16,24 +16,24 @@ export class StockfishClient {
     const w=this.waiter;this.waiter=null;if(w){clearTimeout(w.timer);w.reject(err)}
     if(this.worker)this.worker.terminate();this.worker=null;this.failed=true;this.ready=null;
   }
-  _send(command){if(!this.worker)throw Error('Stockfish उपलब्ध नहीं है।');this.worker.postMessage(command)}
+  _send(command){if(!this.worker)throw Error('Stockfish isn\'t available.');this.worker.postMessage(command)}
   _wait(command,handler,timeout){
-    if(this.waiter)return Promise.reject(Error('Stockfish पहले से काम में लगा है।'));
+    if(this.waiter)return Promise.reject(Error('Stockfish already has a task.'));
     return new Promise((resolve,reject)=>{
-      const timer=setTimeout(()=>this._fail(Error('Stockfish ने समय पर जवाब नहीं दिया।')),timeout);
+      const timer=setTimeout(()=>this._fail(Error('Stockfish didn\'t answer in time.')),timeout);
       this.waiter={handler,resolve,reject,timer};
       try{this._send(command)}catch(e){this._fail(e)}
     })
   }
   _line(data){if(typeof data!=='string')return;for(const line of data.split(/\r?\n/)){const q=this.waiter;if(!q)continue;try{const result=q.handler(line.trim());if(result!==undefined){clearTimeout(q.timer);this.waiter=null;q.resolve(result)}}catch(e){this._fail(e)}}}
   warmup(){
-    if(this.failed)return Promise.reject(Error('Stockfish उपलब्ध नहीं है।'));
+    if(this.failed)return Promise.reject(Error('Stockfish isn\'t available.'));
     if(this.ready)return this.ready;
     this.ready=(async()=>{
       try{
         const worker=this.worker=this.workerFactory();
         worker.onmessage=e=>{if(this.worker===worker)this._line(e.data)};
-        worker.onerror=()=>{if(this.worker===worker)this._fail(Error('Stockfish शुरू नहीं हो पाया।'))};
+        worker.onerror=()=>{if(this.worker===worker)this._fail(Error('Stockfish couldn\'t start.'))};
         await this._wait('uci',l=>l==='uciok'?true:undefined,this.initTimeout);
         this._send('setoption name Hash value 16');this._send('setoption name MultiPV value 1');this._send('setoption name Skill Level value 20');
         await this._wait('isready',l=>l==='readyok'?true:undefined,this.initTimeout);return true;
@@ -41,7 +41,7 @@ export class StockfishClient {
     })();return this.ready;
   }
   search(fen,{depth=11,movetime=350,skill=20,searchmove=null,recover=false}={}){
-    if(typeof fen!=='string'||/[\r\n]/.test(fen)||searchmove!==null&&!uciMove.test(searchmove))return Promise.reject(Error('स्थिति सही नहीं।'));
+    if(typeof fen!=='string'||/[\r\n]/.test(fen)||searchmove!==null&&!uciMove.test(searchmove))return Promise.reject(Error('Invalid position.'));
     const task=this.tail.catch(()=>{}).then(async()=>{
       if(recover&&this.failed&&!this.disposed){this.failed=false;this.ready=null}
       await this.warmup();depth=Math.max(1,Math.min(18,Math.round(Number(depth)||11)));movetime=Math.max(100,Math.min(2000,Math.round(Number(movetime)||350)));skill=Math.max(0,Math.min(20,Math.round(Number(skill)||0)));
@@ -55,7 +55,7 @@ export class StockfishClient {
   }
   compareMoves(fen,referenceMove,playedMove,{deep=false}={}){
     if(typeof fen!=='string'||/[\r\n]/.test(fen)||![referenceMove,playedMove].every(move=>uciMove.test(move))||referenceMove===playedMove)
-      return Promise.reject(Error('तुलना के लिए चालें सही नहीं।'));
+      return Promise.reject(Error('Invalid moves for comparison.'));
     const task=this.tail.catch(()=>{}).then(async()=>{
       const times=deep?[1200,2000]:[650,1000];
       for(const movetime of times){
@@ -91,6 +91,6 @@ export class StockfishClient {
         complete={reference:scores.get(referenceMove),played:scores.get(playedMove)};
     },this.searchTimeout);
   }
-  dispose(){this.disposed=true;this._fail(Error('Stockfish रुक गया।'))}
+  dispose(){this.disposed=true;this._fail(Error('Stockfish stopped.'))}
 }
 
