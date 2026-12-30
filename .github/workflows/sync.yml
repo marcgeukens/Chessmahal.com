@@ -1,23 +1,58 @@
-name: Site bijwerken vanuit Schaakacademie.be
+name: Site bijwerken en publiceren
+# Haalt elk uur de nieuwste versie (en het nieuws) uit Schaakacademie.be en zet ze live.
+# Nodig: Settings > Pages > Source = "GitHub Actions".
 on:
   schedule:
     - cron: '23 * * * *'
   workflow_dispatch:
-permissions:
-  contents: write
+  push:
+    branches: [main]
+concurrency:
+  group: pages
+  cancel-in-progress: false
 jobs:
   sync:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      nieuw: ${{ steps.haal.outputs.nieuw }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with:
           repository: marcgeukens/Schaakacademie.be
           path: .bron
-      - run: |
+      - id: haal
+        run: |
           mv .bron /tmp/bron
           python3 .github/sync.py /tmp/bron
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git diff --cached --quiet || (git commit -m "Bijgewerkt vanuit Schaakacademie.be" && git push)
+          if git diff --cached --quiet; then
+            echo "nieuw=nee" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "Bijgewerkt vanuit Schaakacademie.be"
+            git push
+            echo "nieuw=ja" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.haal.outputs.nieuw == 'ja' || github.event_name != 'schedule'
+        run: mkdir /tmp/site && git archive HEAD | tar -x -C /tmp/site && rm -rf /tmp/site/.github /tmp/site/README.md
+      - if: steps.haal.outputs.nieuw == 'ja' || github.event_name != 'schedule'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: /tmp/site
+  publiceer:
+    needs: sync
+    if: needs.sync.outputs.nieuw == 'ja' || github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.zet.outputs.page_url }}
+    steps:
+      - id: zet
+        uses: actions/deploy-pages@v4
