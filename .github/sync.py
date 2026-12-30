@@ -1,0 +1,24 @@
+#!/usr/bin/env python3
+"""Haalt de site op uit marcgeukens/Schaakacademie.be en zet ze klaar voor dit domein.
+Gebruik: python3 .github/sync.py <map van Schaakacademie.be>   (draait elk uur via .github/workflows/sync.yml)
+Pas hier niets met de hand aan: wijzigingen horen in Schaakacademie.be, anders zijn ze na de volgende keer weg."""
+import shutil,sys,pathlib
+SRC=pathlib.Path(sys.argv[1]);OUT=pathlib.Path(__file__).resolve().parent.parent
+DOMEIN='chessmahal.com';MAPPEN={'hi':''}  # bronmap -> doelmap
+ADRES={'https://schaakacademie.be/en/':'https://chesselot.com/','https://schaakacademie.be/es/':'https://chesselot.com/es/','https://schaakacademie.be/hi/':'https://chessmahal.com/'}
+HOUDEN={'.git','.github','README.md','LICENSE'}
+for b in MAPPEN:
+    if not (SRC/b/'index.html').exists():sys.exit('Bron onvolledig: '+b)
+for x in OUT.iterdir():
+    if x.name in HOUDEN:continue
+    shutil.rmtree(x) if x.is_dir() else x.unlink()
+for b,d in MAPPEN.items():shutil.copytree(SRC/b,OUT/d,dirs_exist_ok=True)
+for p in OUT.rglob('*'):
+    if p.relative_to(OUT).parts[0] in HOUDEN or p.suffix not in('.html','.xml','.webmanifest'):continue
+    t=p.read_text(encoding='utf8')
+    # Het script zelf blijft gelijk, anders klopt de beveiligingscode (CSP) niet meer.
+    kop,sep,script=t.partition('<script type="module">')
+    for a,c in ADRES.items():kop=kop.replace(a,c)
+    if kop+sep+script!=t:p.write_text(kop+sep+script,encoding='utf8')
+(OUT/'CNAME').write_text(DOMEIN+'\n');(OUT/'.nojekyll').write_text('')
+(OUT/'robots.txt').write_text('User-agent: *\nAllow: /\n'+''.join('Sitemap: https://%s/%ssitemap.xml\n'%(DOMEIN,d+'/' if d else '') for d in MAPPEN.values()))
