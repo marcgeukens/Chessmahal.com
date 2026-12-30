@@ -4,8 +4,8 @@ Gebruik: python3 .github/sync.py <map van Schaakacademie.be>   (draait elk uur v
 Pas hier niets met de hand aan: wijzigingen horen in Schaakacademie.be, anders zijn ze na de volgende keer weg."""
 import shutil,sys,pathlib
 SRC=pathlib.Path(sys.argv[1]);OUT=pathlib.Path(__file__).resolve().parent.parent
-DOMEIN='chessmahal.com';MAPPEN={'hi':''}  # bronmap -> doelmap
-ADRES={'https://schaakacademie.be/en/':'https://chesselot.com/','https://schaakacademie.be/es/':'https://chesselot.com/es/','https://schaakacademie.be/zh/':'https://chesselot.com/zh/','https://schaakacademie.be/yue/':'https://chesselot.com/yue/','https://schaakacademie.be/fr/':'https://chesselot.com/fr/','https://schaakacademie.be/hi/':'https://chessmahal.com/'}
+DOMEIN='chessmahal.com';MAPPEN={'hi':'','ta':'ta','bn':'bn','mr':'mr','te':'te'}  # bronmap -> doelmap
+ADRES={'https://schaakacademie.be/en/':'https://chesselot.com/','https://schaakacademie.be/es/':'https://chesselot.com/es/','https://schaakacademie.be/zh/':'https://chesselot.com/zh/','https://schaakacademie.be/yue/':'https://chesselot.com/yue/','https://schaakacademie.be/fr/':'https://chesselot.com/fr/','https://schaakacademie.be/hi/':'https://chessmahal.com/','https://schaakacademie.be/de/':'https://chesselot.com/de/','https://schaakacademie.be/pt/':'https://chesselot.com/pt/','https://schaakacademie.be/tr/':'https://chesselot.com/tr/','https://schaakacademie.be/ar/':'https://chesselot.com/ar/','https://schaakacademie.be/ta/':'https://chessmahal.com/ta/','https://schaakacademie.be/bn/':'https://chessmahal.com/bn/','https://schaakacademie.be/mr/':'https://chessmahal.com/mr/','https://schaakacademie.be/te/':'https://chessmahal.com/te/'}
 HOUDEN={'.git','.github','README.md','LICENSE'}
 if not (SRC/next(iter(MAPPEN))/'index.html').exists():sys.exit('Bron onvolledig')
 MAPPEN={b:d for b,d in MAPPEN.items() if (SRC/b/'index.html').exists()}
