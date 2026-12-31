@@ -13,17 +13,6 @@ for x in OUT.iterdir():
     if x.name in HOUDEN:continue
     shutil.rmtree(x) if x.is_dir() else x.unlink()
 for b,d in MAPPEN.items():shutil.copytree(SRC/b,OUT/d,dirs_exist_ok=True)
-
-# Lokale illustraties van Vikram behouden bij elke synchronisatie.
-ART=pathlib.Path(__file__).resolve().parent/'mahal-art'
-OVERRIDES={"armour":["assets/ridder-armour.webp","assets/hof/ridder-armour.webp"],"faces":["assets/ridder-harnas-gezichten.webp","assets/hof/ridder-harnas-gezichten.webp","assets/ridder-avontuur.webp"],"roles":["assets/ridder-rollen.webp","assets/hof/ridder-rollen.webp"],"duel":["assets/ridder-strijd.webp"],"hero":["assets/rijk-held.webp"]}
-for naam,paden in OVERRIDES.items():
-    beeld=ART/(naam+'.webp')
-    if not beeld.is_file():continue
-    for pad in paden:
-        doel=OUT/pad
-        doel.parent.mkdir(parents=True,exist_ok=True)
-        shutil.copyfile(beeld,doel)
 for p in OUT.rglob('*'):
     if p.relative_to(OUT).parts[0] in HOUDEN or p.suffix not in('.html','.xml','.webmanifest'):continue
     t=p.read_text(encoding='utf8')
