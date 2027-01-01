@@ -24,5 +24,10 @@ for p in OUT.rglob('*'):
     for a,c in ADRES.items():kop=kop.replace(a,c)
     kop=verhuis.adressen(kop)
     if kop+sep+script!=t:p.write_text(kop+sep+script,encoding='utf8')
+NAAM='Chess Mahal' if 'mahal' in DOMEIN else 'Chesselot'
+# Onbekend adres: bekende korte namen gaan meteen naar de juiste pagina, de rest krijgt een vriendelijke pagina met een weg terug.
+WEG={'regels':'nl/uitleg/','rules':'learn/','avontuur':'nl/rijk.html','adventure':'realm.html','rijk':'nl/rijk.html','leren':'nl/uitleg/'} if NAAM=='Chesselot' else {'rules':'learn/','adventure':'realm.html'}
+import json
+(OUT/'404.html').write_text('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>'+NAAM+'</title><style>body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;text-align:center;gap:16px;padding:24px;box-sizing:border-box;background:#0d1729;color:#f4ead2;font:18px/1.5 system-ui,sans-serif}b{font-size:84px;line-height:1}h1{margin:0;font:700 34px Georgia,serif;color:#ffd98d}p{margin:0;max-width:30em}a{display:inline-block;padding:13px 26px;border-radius:14px;background:#efbd59;color:#1b1407;font-weight:700;text-decoration:none}</style><script>var w='+json.dumps(WEG)+',p=location.pathname.replace(/^[/]|[/]$|[.]html$/g,"").toLowerCase();if(w[p])location.replace("/"+w[p])</script></head><body><b>♞</b><h1>This square is empty</h1><p>The knight jumped to a page that isn’t here.</p><a href="/">'+NAAM+'</a></body></html>',encoding='utf8')
 (OUT/'CNAME').write_text(DOMEIN+'\n');(OUT/'.nojekyll').write_text('')
 (OUT/'robots.txt').write_text('User-agent: *\nAllow: /\n'+''.join('Sitemap: https://%s/%ssitemap.xml\n'%(DOMEIN,d+'/' if d else '') for d in MAPPEN.values()))
