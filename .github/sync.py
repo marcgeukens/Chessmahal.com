@@ -13,12 +13,16 @@ for x in OUT.iterdir():
     if x.name in HOUDEN:continue
     shutil.rmtree(x) if x.is_dir() else x.unlink()
 for b,d in MAPPEN.items():shutil.copytree(SRC/b,OUT/d,dirs_exist_ok=True)
+sys.path.insert(0,str(SRC/'vertaling'));import verhuis
+# Het Nederlands staat op Chesselot onder /nl/
+if DOMEIN=='chesselot.com':verhuis.maak(SRC,OUT/'nl');MAPPEN['nl']='nl'
 for p in OUT.rglob('*'):
     if p.relative_to(OUT).parts[0] in HOUDEN or p.suffix not in('.html','.xml','.webmanifest'):continue
     t=p.read_text(encoding='utf8')
     # Het script zelf blijft gelijk, anders klopt de beveiligingscode (CSP) niet meer.
     kop,sep,script=t.partition('<script type="module">')
     for a,c in ADRES.items():kop=kop.replace(a,c)
+    kop=verhuis.adressen(kop)
     if kop+sep+script!=t:p.write_text(kop+sep+script,encoding='utf8')
 (OUT/'CNAME').write_text(DOMEIN+'\n');(OUT/'.nojekyll').write_text('')
 (OUT/'robots.txt').write_text('User-agent: *\nAllow: /\n'+''.join('Sitemap: https://%s/%ssitemap.xml\n'%(DOMEIN,d+'/' if d else '') for d in MAPPEN.values()))
